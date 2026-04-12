@@ -1,35 +1,61 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
-import 'package:notesapp2/models/note.dart';
 import 'package:path_provider/path_provider.dart';
+import '../models/note.dart';
 
-class NoteDatabase {
-  static late Isar isar;
+// PROVIDER
+final noteProvider = StateNotifierProvider<NoteNotifier, List<Note>>((ref) {
+  return NoteNotifier();
+});
 
-  //Initialize Database
-  static Future<void> initialize() async {
-    final dir = await getApplicationCacheDirectory();
-    final isar = await Isar.open([NoteSchema], directory: dir.path);
+class NoteNotifier extends StateNotifier<List<Note>> {
+  NoteNotifier() : super([]) {
+    initialize(); // load data when created
   }
 
-  //list of notes
-  final List<Note> currentNotes = [];
+  late Isar isar;
 
-  //Create - a note and save to db
-  Future<void> addNote(String textFromUser) async {
-    //create a new note object
-    final newNote = Note()..text = textFromUser;
+  // Initialize DB
+  Future<void> initialize() async {
+    final dir = await getApplicationCacheDirectory();
+    isar = await Isar.open([NoteSchema], directory: dir.path);
 
-    //save to db
+    await fetchNotes();
+  }
+
+  // READ
+  Future<void> fetchNotes() async {
+    final fetchedNotes = await isar.notes.where().findAll();
+    state =
+        fetchedNotes; // 🔥 notifyListeners equivalent//finds all the value and sets to the notes
+  }
+
+  // CREATE
+  Future<void> addNote(String text) async {
+    final newNote = Note()..text = text;
+
     await isar.writeTxn(() => isar.notes.put(newNote));
 
-    //re-read from db
+    await fetchNotes(); // refresh state
   }
 
-  //read - notes from db
+  // UPDATE
+  Future<void> updateNote(int id, String newText) async {
+    final note = await isar.notes.get(id);
 
-  //update - a note in db
+    if (note != null) {
+      note.text = newText;
 
-  //delete - a note from inside db
+      await isar.writeTxn(() => isar.notes.put(note));
+
+      await fetchNotes();
+    }
+  }
+
+  // DELETE
+  Future<void> deleteNote(int id) async {
+    await isar.writeTxn(() => isar.notes.delete(id));
+
+    await fetchNotes();
+  }
 }
-
-//video 3:25 hours.
