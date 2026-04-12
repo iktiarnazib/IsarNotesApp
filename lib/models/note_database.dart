@@ -15,6 +15,15 @@ class NoteDatabase {
   final List<Note> currentNotes = [];
 
   //Create - a note and save to db
+  Future<void> addNote(String textFromUser) async {
+    //create a new note object
+    final newNote = Note()..text = textFromUser;
+
+    //save to db
+    await isar.writeTxn(() => isar.notes.put(newNote));
+
+    //re-read from db
+  }
 
   //read - notes from db
 
@@ -22,3 +31,5 @@ class NoteDatabase {
 
   //delete - a note from inside db
 }
+
+//video 3:25 hours.
