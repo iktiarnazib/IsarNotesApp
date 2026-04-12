@@ -11,6 +11,7 @@ class NotesPage extends ConsumerStatefulWidget {
 
 class _NotesPageState extends ConsumerState<NotesPage> {
   TextEditingController textController = TextEditingController();
+  TextEditingController textController2 = TextEditingController();
   //create a note
   void onActionButtonPressed() {
     showDialog(
@@ -50,8 +51,73 @@ class _NotesPageState extends ConsumerState<NotesPage> {
   }
 
   //update a note
+  void onEditPressed(int id) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('edit your note'),
+          content: TextField(
+            controller: textController2,
+            autofocus: true,
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          actions: [
+            //Cancel Button
+            MaterialButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel'),
+            ),
+
+            //Save Button
+            MaterialButton(
+              onPressed: () {
+                ref
+                    .read(noteProvider.notifier)
+                    .updateNote(id, textController2.text);
+                Navigator.pop(context);
+                textController2.clear();
+              },
+              child: Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   //delete a note
+  void onDeletePressed(int id, String note) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Delete the note?'),
+          content: Text("Are you sure you want to delete the '$note' note?"),
+          actions: [
+            //Cancel button
+            MaterialButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel'),
+            ),
+
+            //yes button
+            MaterialButton(
+              onPressed: () {
+                ref.read(noteProvider.notifier).deleteNote(id);
+                Navigator.pop(context);
+              },
+              child: Text('Yes'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,14 +128,27 @@ class _NotesPageState extends ConsumerState<NotesPage> {
       body: ListView.builder(
         itemCount: notes.length,
         itemBuilder: (BuildContext context, int index) {
-          return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: ListTile(
-              tileColor: Colors.grey.shade200,
-              leading: Title(
-                color: Colors.black,
-                child: Text(notes[index].text!, style: TextStyle(fontSize: 14)),
-              ),
+          return ListTile(
+            title: Text(notes[index].text!),
+
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                //update button
+                IconButton(
+                  onPressed: () {
+                    onEditPressed(notes[index].id);
+                  },
+                  icon: Icon(Icons.edit),
+                ),
+                //delete button
+                IconButton(
+                  onPressed: () {
+                    onDeletePressed(notes[index].id, notes[index].text!);
+                  },
+                  icon: Icon(Icons.delete),
+                ),
+              ],
             ),
           );
         },
