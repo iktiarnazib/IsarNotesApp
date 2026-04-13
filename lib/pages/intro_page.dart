@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:notesapp2/components/my_button.dart';
 
 class IntroPage extends StatelessWidget {
@@ -13,13 +14,21 @@ class IntroPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             //logo
-            Icon(Icons.notes, size: 100, color: Colors.grey.shade900),
+            Icon(
+              Icons.notes,
+              size: 100,
+              color: Theme.of(context).colorScheme.inversePrimary,
+            ),
             SizedBox(height: 15),
             //title
             FittedBox(
               child: Text(
-                'Notes app',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                'Clean Notes',
+                style: GoogleFonts.dmSerifText(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.inversePrimary,
+                ),
               ),
             ),
             SizedBox(height: 5),
@@ -27,7 +36,10 @@ class IntroPage extends StatelessWidget {
             FittedBox(
               child: Text(
                 'Remember what you do everyday',
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                style: GoogleFonts.dmSerifText(
+                  color: Theme.of(context).colorScheme.inversePrimary,
+                  fontSize: 15,
+                ),
               ),
             ),
             SizedBox(height: 30),
@@ -36,7 +48,10 @@ class IntroPage extends StatelessWidget {
               onTap: () {
                 Navigator.pushReplacementNamed(context, 'notesPage');
               },
-              child: Icon(Icons.arrow_forward),
+              child: Icon(
+                Icons.arrow_forward,
+                color: Theme.of(context).colorScheme.inversePrimary,
+              ),
             ),
           ],
         ),

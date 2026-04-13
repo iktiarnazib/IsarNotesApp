@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:notesapp2/components/my_drawer.dart';
+import 'package:notesapp2/components/note_tile.dart';
 import 'package:notesapp2/models/note_database.dart';
 
 class NotesPage extends ConsumerStatefulWidget {
@@ -51,16 +54,24 @@ class _NotesPageState extends ConsumerState<NotesPage> {
   }
 
   //update a note
-  void onEditPressed(int id) {
+  void onEditPressed(int id, String oldText) {
+    textController2.text = oldText;
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text('edit your note'),
-          content: TextField(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          title: Text('Edit your note'),
+          content: TextFormField(
             controller: textController2,
             autofocus: true,
             decoration: InputDecoration(
+              hint: Text(
+                'Edit the text...',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.inversePrimary,
+                ),
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -96,6 +107,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
       context: context,
       builder: (context) {
         return AlertDialog(
+          backgroundColor: Theme.of(context).colorScheme.secondary,
           title: Text('Delete the note?'),
           content: Text("Are you sure you want to delete the '$note' note?"),
           actions: [
@@ -124,40 +136,81 @@ class _NotesPageState extends ConsumerState<NotesPage> {
     //read the notes
     final notes = ref.watch(noteProvider);
     return Scaffold(
-      appBar: AppBar(title: Text('Notes'), centerTitle: true),
-      body: ListView.builder(
-        itemCount: notes.length,
-        itemBuilder: (BuildContext context, int index) {
-          return ListTile(
-            title: Text(notes[index].text!),
-
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: AppBar(),
+      drawer: MyDrawer(
+        onTap: () {
+          Navigator.pop(context);
+        },
+      ),
+      body: notes.isEmpty
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                //update button
-                IconButton(
-                  onPressed: () {
-                    onEditPressed(notes[index].id);
-                  },
-                  icon: Icon(Icons.edit),
+                Padding(
+                  padding: const EdgeInsets.only(left: 25.0),
+                  child: Text(
+                    'Notes',
+                    style: GoogleFonts.dmSerifText(
+                      fontSize: 48,
+                      color: Theme.of(context).colorScheme.inversePrimary,
+                    ),
+                  ),
                 ),
-                //delete button
-                IconButton(
-                  onPressed: () {
-                    onDeletePressed(notes[index].id, notes[index].text!);
-                  },
-                  icon: Icon(Icons.delete),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'Try adding a note...',
+                      style: GoogleFonts.dmSerifText(
+                        fontSize: 16,
+                        color: Theme.of(context).colorScheme.inversePrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 25.0),
+                  child: Text(
+                    'Notes',
+                    style: GoogleFonts.dmSerifText(
+                      fontSize: 48,
+                      color: Theme.of(context).colorScheme.inversePrimary,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: notes.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      return NoteTile(
+                        text: notes[index].text!,
+                        onEditPressed: () {
+                          onEditPressed(notes[index].id, notes[index].text!);
+                        },
+                        onDeletePressed: () => onDeletePressed(
+                          notes[index].id,
+                          notes[index].text!,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
-          );
-        },
-      ),
       floatingActionButton: Padding(
         padding: const EdgeInsets.all(20.0),
         child: FloatingActionButton(
+          backgroundColor: Theme.of(context).colorScheme.secondary,
           onPressed: onActionButtonPressed,
-          child: Icon(Icons.add),
+          child: Icon(
+            Icons.add,
+            color: Theme.of(context).colorScheme.inversePrimary,
+          ),
         ),
       ),
     );
